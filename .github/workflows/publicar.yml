@@ -1,0 +1,17 @@
+# Vive en el repositorio privado y viaja con cada entrega: GitHub lee el flujo del commit que llega. Comprueba la suma, crea la versión y borra la rama.
+name: Publicar entrega
+on:
+  push:
+    branches: [entrega]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sha256sum -c SHA256SUMS.txt
+      - run: gh release create "$(cat VERSION)" ChaskiGo.apk SHA256SUMS.txt --target entrega --title "Chaski Go $(cat VERSION)" --notes-file NOTAS.md --latest
+      - run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/entrega"
